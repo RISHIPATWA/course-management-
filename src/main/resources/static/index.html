@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Course Management</title>
+    <style>
+        body {
+            font-family: Arial;
+            padding: 20px;
+        }
+        input, button {
+            margin: 5px;
+            padding: 6px;
+        }
+        table {
+            margin-top: 20px;
+            border-collapse: collapse;
+            width: 60%;
+        }
+        th, td {
+            border: 1px solid black;
+            padding: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Course Management</h2>
+
+<h3>Add / Update Course</h3>
+<input type="number" id="id" placeholder="Course ID (for update)">
+<input type="text" id="code" placeholder="Course Code">
+<input type="text" id="name" placeholder="Course Name">
+<button onclick="addCourse()">Add Course</button>
+<button onclick="updateCourse()">Update Course</button>
+
+<h3>Courses List</h3>
+<button onclick="getCourses()">Refresh List</button>
+
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Code</th>
+        <th>Name</th>
+        <th>Action</th>
+    </tr>
+    </thead>
+    <tbody id="courseTable"></tbody>
+</table>
+
+<script>
+    const baseUrl = "http://localhost:8081/courses";
+
+    function getCourses() {
+        fetch(baseUrl)
+            .then(res => res.json())
+            .then(data => {
+                let table = "";
+                data.forEach(c => {
+                    table += `
+                        <tr>
+                            <td>${c.id}</td>
+                            <td>${c.courseCode}</td>
+                            <td>${c.courseName}</td>
+                            <td>
+                                <button onclick="deleteCourse(${c.id})">Delete</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                document.getElementById("courseTable").innerHTML = table;
+            });
+    }
+
+    function addCourse() {
+        fetch(baseUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                courseCode: document.getElementById("code").value,
+                courseName: document.getElementById("name").value
+            })
+        }).then(() => getCourses());
+    }
+
+    function updateCourse() {
+        let id = document.getElementById("id").value;
+        fetch(`${baseUrl}/${id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                courseCode: document.getElementById("code").value,
+                courseName: document.getElementById("name").value
+            })
+        }).then(() => getCourses());
+    }
+
+    function deleteCourse(id) {
+        fetch(`${baseUrl}/${id}`, {
+            method: "DELETE"
+        }).then(() => getCourses());
+    }
+</script>
+
+</body>
+</html>
